@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AR Frame</title>
+
+  <!-- MindAR -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.3/dist/mindar-image.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+
+    #mindar-container {
+      width: 100vw;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+
+    video {
+      object-fit: cover;
+    }
+
+    .mindar-ui-overlay {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="mindar-container"></div>
+
+  <script>
+    const mindarThree = new window.MINDAR.IMAGE.MindARThree({
+      container: document.querySelector("#mindar-container"),
+      imageTargetSrc: "targets.mind"
+    });
+
+    const { scene, camera, renderer } = mindarThree;
+
+    const video = document.createElement('video');
+    video.src = "memory.mp4";
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+
+    const start = async () => {
+      await mindarThree.start();
+
+      const anchor = mindarThree.addAnchor(0);
+
+      const geometry = new THREE.PlaneGeometry(1, 0.7);
+      const texture = new THREE.VideoTexture(video);
+      const material = new THREE.MeshBasicMaterial({ map: texture });
+
+      const plane = new THREE.Mesh(geometry, material);
+      anchor.group.add(plane);
+
+      video.play();
+
+      renderer.setAnimationLoop(() => {
+        renderer.render(scene, camera);
+      });
+    };
+
+    start();
+  </script>
+</body>
+</html>
